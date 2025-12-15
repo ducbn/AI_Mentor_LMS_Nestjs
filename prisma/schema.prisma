@@ -9,80 +9,74 @@ datasource db {
 
 // Phòng ban ------------------------------
 model Department {
-  id                  String                @id @db.Char(32)
-  codeName            String                @map("code_name") @db.VarChar(255)
-  displayName         String                @map("display_name") @db.VarChar(255)
-  tenantId            String                @map("tenant_id") @db.Char(32)
-  
-  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamp(6)
-  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamp(6)
+  id          String   @id @db.Char(26)
+  codeName    String   @map("code_name") @db.VarChar(255)
+  displayName String   @map("display_name") @db.VarChar(255)
+  tenantId    String   @map("tenant_id") @db.Char(26)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
 
   articleDepartments  ArticleDepartments[]
   articlesGroup       ArticlesGroup[]
-  tenant              Tenant                @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "department_tenant_id_d2737eeb_fk")
+  tenant              Tenant                @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   employeeDepartments EmployeeDepartments[]
   programDepartments  ProgramDepartments[]
   branchesDepartments BranchesDepartments[]
 
-  @@index([tenantId], map: "department_tenant_id_d2737eeb_fk")
+  @@index([tenantId])
   @@map("department")
 }
 
 model BranchesDepartments {
-  id            BigInt     @id @default(autoincrement())
-  branchId      String     @map("branch_id") @db.Char(32)
-  departmentId  String     @map("department_id") @db.Char(32)
+  id           String     @id @db.Char(26)
+  branchId     String     @map("branch_id") @db.Char(26)
+  departmentId String     @map("department_id") @db.Char(26)
+  branches     Branches   @relation(fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  branches      Branches   @relation(fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "branches_departments_branch_id_e14e84ee_fk_branches_id")
-  department    Department @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "branches_departments_department_id_7e52ca9a_fk_department_id")
-
-  @@unique([branchId, departmentId], map: "branches_departments_branch_id_department_id_a7ba3a60_uniq")
-  @@index([departmentId], map: "branches_departments_department_id_7e52ca9a_fk_department_id")
+  @@unique([branchId, departmentId])
+  @@index([departmentId])
   @@map("branches_departments")
 }
 
 model Branches {
-  id                   String                 @id @db.Char(32)
-  code                 String                 @unique(map: "code") @db.VarChar(50)
-  name                 String                 @db.VarChar(255)
-  status               String                 @db.VarChar(50)
-  regionId             String                 @map("region_id") @db.Char(32)
-  tenantId             String                 @map("tenant_id") @db.Char(32)
+  id                  String                @id @db.Char(26)
+  code                String                @unique @db.VarChar(50)
+  name                String                @db.VarChar(255)
+  status              String                @db.VarChar(50)
+  regionId            String                @map("region_id") @db.Char(26)
+  tenantId            String                @map("tenant_id") @db.Char(26)
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamp(6)
+  deletedAt           DateTime?             @map("deleted_at") @db.Timestamp(6)
+  regions             Regions               @relation(fields: [regionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenant              Tenant                @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branchesDepartments BranchesDepartments[]
 
-  createdAt            DateTime               @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt            DateTime               @updatedAt @map("updated_at") @db.Timestamp(6)
-  deletedAt            DateTime?              @map("deleted_at") @db.Timestamp(6)
-
-  regions              Regions                @relation(fields: [regionId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "branches_region_id_8ee00911_fk_regions_id")
-  tenant               Tenant                 @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "branches_tenant_id_23bcaafa_fk_tenants_tenant_id")
-  branchesDepartments  BranchesDepartments[]
-
-  @@unique([regionId, code], map: "branches_region_id_code_ec60b890_uniq")
-  @@index([tenantId], map: "branches_tenant_id_23bcaafa_fk_tenants_tenant_id")
+  @@unique([regionId, code])
+  @@index([tenantId])
   @@map("branches")
 }
 
 model Regions {
-  id          String     @id @db.Char(32)
-  code        String     @unique(map: "code") @db.VarChar(50)
+  id          String     @id @db.Char(26)
+  code        String     @unique @db.VarChar(50)
   name        String     @db.VarChar(255)
   description String?    @db.Text
-  tenantId    String     @map("tenant_id") @db.Char(32)
-
+  tenantId    String     @map("tenant_id") @db.Char(26)
   createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamp(6)
   deletedAt   DateTime?  @map("deleted_at") @db.Timestamp(6)
-
   branches    Branches[]
-  tenant      Tenant     @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "regions_tenant_id_a0315ddb_fk_tenants_tenant_id")
+  tenant      Tenant     @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([tenantId], map: "regions_tenant_id_a0315ddb_fk_tenants_tenant_id")
+  @@index([tenantId])
   @@map("regions")
 }
 
 // SETTING ==============================================
 model Featureflag {
-  id          String  @id @db.Char(32)
+  id          String  @id @db.Char(26)
   name        String? @db.VarChar(36)
   status      Boolean
   description String? @db.Text
@@ -91,7 +85,7 @@ model Featureflag {
 }
 
 model MobileVersion {
-  id             String   @id @db.Char(32)
+  id             String   @id @db.Char(26)
   name           String   @db.VarChar(150)
   versionCode    Int      @map("version_code")
   isForceUpdate  Boolean  @map("is_force_update")
@@ -104,117 +98,156 @@ model MobileVersion {
 
 // AUTHENTICATION ------------------------------
 model User {
-  id                             String                           @id @db.Char(32)
-  roleId                         String                           @map("role_id") @db.Char(32)
+  id                             String                           @id @db.Char(26)
+  roleId                         String                           @map("role_id") @db.Char(26)
   password                       String                           @db.VarChar(128)
   lastLogin                      DateTime?                        @map("last_login") @db.Timestamp(6)
   name                           String                           @map("last_name") @db.VarChar(150)
   isActive                       Boolean                          @map("is_active")
   dateJoined                     DateTime                         @map("date_joined") @db.Timestamp(6)
-  email                          String                           @unique(map: "email") @db.VarChar(254)
+  email                          String                           @unique @db.VarChar(254)
+  
+  // Security & Verification fields
+  isEmailVerified                Boolean                          @default(false) @map("is_email_verified")
+  isTwoFactorEnabled             Boolean                          @default(false) @map("is_two_factor_enabled")
+  twoFactorSecret                String?                          @map("two_factor_secret")
 
-  role                           Role   @relation(fields: [roleId], references: [id])
+  role                           Role                             @relation(fields: [roleId], references: [id])
   TokenBlacklistOutstandingToken TokenBlacklistOutstandingToken[]
   employee                       Employee?
+  SocialAccount                  SocialAccount[]
+  chatSessions                   ChatSession[] 
+  loginHistory                   LoginHistory[] 
 
   @@map("users_user")
 }
 
 model Role {
-  id          String   @id @default(uuid())
-  name        String   @unique
+  id          String       @id @db.Char(26)
+  name        String       @unique
   description String?
   users       User[]
+  permissions Permission[] @relation("RolePermissions")
+}
+
+// Bảng quyền hạn chi tiết (Granular Permissions)
+model Permission {
+  id          String   @id @db.Char(26)
+  action      String   @unique // VD: "program:create", "user:view"
+  description String?
+  roles       Role[]   @relation("RolePermissions")
+
+  @@map("auth_permissions")
+}
+
+// Lịch sử đăng nhập (Security Audit)
+model LoginHistory {
+  id        String   @id @db.Char(26)
+  userId    String   @map("user_id") @db.Char(26)
+  ipAddress String?  @map("ip_address") @db.VarChar(45)
+  userAgent String?  @map("user_agent") @db.Text
+  status    String   @default("SUCCESS") // SUCCESS / FAILED
+  loginAt   DateTime @default(now()) @map("login_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("auth_login_history")
 }
 
 model SocialAccount {
-  id           String   @id @default(uuid())
-  provider     String   @db.VarChar(50)   // Ví dụ: 'google', 'facebook', 'github'
-  providerId   String   @map("provider_id") @db.VarChar(255) // ID định danh bên kia (VD: Google Sub ID)
-  userId       String   @map("user_id") @db.Char(32)
+  id         String   @id @db.Char(26)
+  provider   String   @db.VarChar(50)
+  providerId String   @map("provider_id") @db.VarChar(255)
+  userId     String   @map("user_id") @db.Char(26)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
 
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
-
-  @@unique([provider, providerId]) 
+  @@unique([provider, providerId])
   @@map("social_accounts")
 }
 
-//Lưu các token đã bị người dùng chủ động đăng xuất (hoặc bị admin thu hồi)
 model BlacklistedToken {
-  id                               BigInt                         @id @default(autoincrement())
+  id                               BigInt                         @id @default(autoincrement()) // Giữ lại BigInt nếu chỉ dùng internal
   blacklisted_at                   DateTime                       @db.Timestamp(6)
-  token_id                         BigInt                         @unique(map: "token_id")
-  token_blacklist_outstandingtoken TokenBlacklistOutstandingToken @relation(fields: [token_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "token_blacklist_blacklistedtoken_token_id_3cc7fe56_fk")
+  token_id                         String                         @unique @db.Char(26)
+  token_blacklist_outstandingtoken TokenBlacklistOutstandingToken @relation(fields: [token_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("token_blacklist_blacklistedtoken")
 }
 
-//Lưu tất cả các Refresh Token đã được phát hành và còn hạn sử dụng.
 model TokenBlacklistOutstandingToken {
-  id                               BigInt            @id @default(autoincrement())
+  id                               String            @id @db.Char(26)
   token                            String            @db.Text
   created_at                       DateTime?         @db.Timestamp(6)
   expires_at                       DateTime          @db.Timestamp(6)
-  user_id                          String?           @db.Char(32)
-  jti                              String            @unique(map: "token_blacklist_outstandingtoken_jti_hex_d9bdf6f7_uniq") @db.VarChar(255)
+  user_id                          String?           @db.Char(26)
+  jti                              String            @unique @db.VarChar(255)
   token_blacklist_blacklistedtoken BlacklistedToken?
-  users_user                       User?             @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "token_blacklist_outs_user_id_83bc629a_fk_users_use")
+  users_user                       User?             @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([user_id], map: "token_blacklist_outs_user_id_83bc629a_fk_users_use")
+  @@index([user_id])
   @@map("token_blacklist_outstandingtoken")
 }
 
 // [SAAS] CÔNG TY / TỔ CHỨC ------------------------------
 model Tenant {
-  id                       String                     @id @db.Char(32)
-  name                     String                     @db.VarChar(100)
-  description              String                     @db.VarChar(100)
-  createdAt                DateTime                   @map("created_at") @db.Date
-  metadata                 Json?
-  codeName                 String                     @unique(map: "tenants_tenant_code_name_25e1deef_uniq") @map("code_name") @db.VarChar(100)
+  id                 String               @id @db.Char(26)
+  name               String               @db.VarChar(100)
+  description        String               @db.VarChar(100)
+  createdAt          DateTime             @map("created_at") @db.Date
+  metadata           Json?
+  codeName           String               @unique @map("code_name") @db.VarChar(100)
+  articlesArticle    Article[]
+  articlesGroup      ArticlesGroup[]
+  articlesPersonal   ArticlesPersonal[]
+  competency         Competency[]
+  department         Department[]
+  employeeCompetency EmployeeCompetency[]
+  employeeStatusLogs EmployeeStatusLogs[]
+  programs           Program[]
+  tenantSetting      TenantSetting?
+  usersEmployee      Employee[]
+  usersLevel         Level[]
+  branches           Branches[]
+  regions            Regions[]
+  files              File[] 
+  memos              Memos[]
+  ChatSession        ChatSession[]
+  badges             Badge[] 
   
-  articlesArticle          Article[]
-  articlesGroup            ArticlesGroup[]
-  articlesPersonal         ArticlesPersonal[]
-  competency               Competency[]
-  department               Department[]
-  employeeCompetency       EmployeeCompetency[]
-  employeeStatusLogs       EmployeeStatusLogs[]
-  programs                 Program[]
-  tenantSetting            TenantSetting?
-  usersEmployee            Employee[]
-  usersLevel               Level[]
-  branches                 Branches[]
-  regions                  Regions[]
-
   @@map("tenants_tenant")
 }
 
 model TenantSetting {
-  id             String @id @db.Char(32)
-  aiConfigs      Json?  @map("ai_configs") 
-  mobileConfigs  Json?  @map("mobile_configs")
-  tenantId       String @unique(map: "tenant_id") @map("tenant_id") @db.Char(32)
-
-  tenant         Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id            String @id @db.Char(26)
+  aiConfigs     Json?  @map("ai_configs")
+  mobileConfigs Json?  @map("mobile_configs")
+  tenantId      String @unique @map("tenant_id") @db.Char(26)
+  tenant        Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("tenants_tenantsetting")
 }
 
 // HỒ SƠ NHÂN VIÊN (Profile) -------------------------------------------
 model Employee {
-  id                                           String                @id @db.Char(32)
-  tenantId                                     String                @map("tenant_id") @db.Char(32)
-  userId                                       String                @unique(map: "user_id") @map("user_id") @db.Char(32)
+  id                                           String                @id @db.Char(26)
+  tenantId                                     String                @map("tenant_id") @db.Char(26)
+  userId                                       String                @unique @map("user_id") @db.Char(26)
   role                                         String                @db.VarChar(36)
   inside                                       String?               @db.VarChar(255)
   active                                       Boolean
-  levelId                                      String?               @map("level_id") @db.Char(32)
+  levelId                                      String?               @map("level_id") @db.Char(26)
   billable                                     Boolean
   metadata                                     Json?
-  
+
+  // [NEW] Gamification Fields ------------------------------------------
+  totalXp                                      Int                   @default(0) @map("total_xp") 
+  currentCoins                                 Int                   @default(0) @map("current_coins") 
+  gamificationLevel                            Int                   @default(1) @map("gamification_level") 
+  // --------------------------------------------------------------------
+
   articlesPersonal                             ArticlesPersonal[]
   competencyCompetencyCreatedByToUsersEmployee Competency[]          @relation("competency_created_byTousers_employee")
   competencyCompetencyUpdatedByToUsersEmployee Competency[]          @relation("competency_updated_byTousers_employee")
@@ -225,84 +258,86 @@ model Employee {
   employeeStatusLogs                           EmployeeStatusLogs[]  @relation("employee_status_logs_employee_idTousers_employee")
   programsProgramCreatedByTousersEmployee      Program[]             @relation("programs_created_byTousers_employee")
   programsProgramUpdatedByTousersEmployee      Program[]             @relation("programs_updated_byTousers_employee")
-  usersLevel                                   Level?                @relation(fields: [levelId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "users_employee_level_id_061348e9_fk_users_level_id")
-  tenant                                       Tenant                @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "users_staff_tenant_id_2873c871_fk")
-  user                                         User                  @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "users_staff_user_id_3631488f_fk")
+  usersLevel                                   Level?                @relation(fields: [levelId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenant                                       Tenant                @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user                                         User                  @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   employeeDepartments                          EmployeeDepartments[]
   nextLevelCreatedByToEmployee                 NextLevel[]           @relation("users_next_level_created_byTousers_employee")
   nextLevelUpdatedByToEmployee                 NextLevel[]           @relation("users_next_level_updated_byTousers_employee")
   employeeLevel                                EmployeeLevel[]
   employeeProgram                              EmployeeProgram[]
   EmployeeTopicScores                          EmployeeTopicScores[]
+  filesCreated                                 File[]                @relation("file_created_by") 
+  filesUpdated                                 File[]                @relation("file_updated_by") 
+  certificates                                 Certificate[] 
+  notifications                                Notification[] 
+  badges                                       EmployeeBadge[]       
+  xpLogs                                       GamificationLog[]     
 
-  @@index([levelId], map: "users_employee_level_id_061348e9_fk_users_level_id")
-  @@index([role], map: "users_employee_role_1db4c0da")
-  @@index([tenantId], map: "users_staff_tenant_id_2873c871_fk")
+  @@index([levelId])
+  @@index([role])
+  @@index([tenantId])
   @@map("users_employee")
 }
 
 model EmployeeDepartments {
-  id           BigInt     @id @default(autoincrement())
-  employeeId   String     @map("employee_id") @db.Char(32)
-  departmentId String     @map("department_id") @db.Char(32)
+  id           String     @id @db.Char(26)
+  employeeId   String     @map("employee_id") @db.Char(26)
+  departmentId String     @map("department_id") @db.Char(26)
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee     Employee   @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  department   Department @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "users_employee_depar_department_id_69ad874c_fk_departmen")
-  employee     Employee   @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "users_employee_depar_employee_id_11ca6b52_fk_users_emp")
-
-  @@unique([employeeId, departmentId], map: "users_employee_departmen_employee_id_department_i_999f7961_uniq")
-  @@index([departmentId], map: "users_employee_depar_department_id_69ad874c_fk_departmen")
+  @@unique([employeeId, departmentId])
+  @@index([departmentId])
   @@map("users_employee_departments")
 }
 
-//được dùng để lưu trữ lịch sử thay đổi trạng thái làm việc của nhân viên.
 model EmployeeStatusLogs {
-  id                String    @id @db.Char(32)
+  id                String    @id @db.Char(26)
   toStatus          String    @map("to_status") @db.VarChar(10)
   createdAt         DateTime  @map("created_at") @db.Timestamp(6)
-  createdBy         String?   @map("created_by") @db.Char(32)
-  employeeId        String    @map("employee_id") @db.Char(32)
-  tenantId          String    @map("tenant_id") @db.Char(32)
-  createdByEmployee Employee? @relation("employee_status_logs_created_byTousers_employee", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "employee_status_logs_created_by_9f198d0d_fk_users_employee_id")
-  employee          Employee  @relation("employee_status_logs_employee_idTousers_employee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "employee_status_logs_employee_id_3c913e6f_fk_users_employee_id")
-  tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "employee_status_logs_tenant_id_2049e79b_fk_tenants_tenant_id")
+  createdBy         String?   @map("created_by") @db.Char(26)
+  employeeId        String    @map("employee_id") @db.Char(26)
+  tenantId      String    @map("tenant_id") @db.Char(26)
+  createdByEmployee Employee? @relation("employee_status_logs_created_byTousers_employee", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee          Employee  @relation("employee_status_logs_employee_idTousers_employee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([createdBy], map: "employee_status_logs_created_by_9f198d0d_fk_users_employee_id")
-  @@index([employeeId], map: "employee_status_logs_employee_id_3c913e6f_fk_users_employee_id")
-  @@index([tenantId], map: "employee_status_logs_tenant_id_2049e79b_fk_tenants_tenant_id")
+  @@index([createdBy])
+  @@index([employeeId])
+  @@index([tenantId])
   @@map("employee_status_logs")
 }
 
-// Trạng thái học tập của nhân viên đối với một Năng lực (Competency)
 enum EmployeeCompetencyStatusEnum {
-  TO_LEARN   // Cần học
-  ON_GOING   // Đang học
-  PASSED     // Đã đạt
-  UNENROLLED // Chưa đăng ký
+  TO_LEARN
+  ON_GOING
+  PASSED
+  UNENROLLED
 }
 
-// [LMS] TRẠNG THÁI HỌC CỦA NHÂN VIÊN CHO TỪNG NĂNG LỰC
 model EmployeeCompetency {
-  id                                                      BigInt                       @id @default(autoincrement())
+  id                                                      String                       @id @db.Char(26)
   createdAt                                               DateTime                     @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt                                               DateTime                     @updatedAt @map("updated_at") @db.Timestamp(6)
   deletedAt                                               DateTime?                    @map("deleted_at") @db.Timestamp(6)
-  competencyId                                            String                       @map("competency_id") @db.Char(32)
-  createdBy                                               String?                      @map("created_by") @db.Char(32)
-  employeeId                                              String                       @map("employee_id") @db.Char(32)
-  tenantId                                                String                       @map("tenant_id") @db.Char(32)
-  updatedBy                                               String?                      @map("updated_by") @db.Char(32)
-  competency                                              Competency                   @relation(fields: [competencyId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "employee_competency_competency_id_3fb2fdf4_fk_competency_id")
-  employeeCompetencyCreatedByToUsersEmployee              Employee?                    @relation("employee_competency_created_byTousers_employee", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "employee_competency_created_by_81f1a028_fk_users_employee_id")
-  employeeCompetencyEmployeeIdToUsersEmployee             Employee                     @relation("employee_competency_employee_idTousers_employee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "employee_competency_employee_id_14722f90_fk_users_employee_id")
-  tenant                                                  Tenant                       @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "employee_competency_tenant_id_ff2323dc_fk_tenants_tenant_id")
-  usersEmployeeEmployeeCompetencyUpdatedByToUsersEmployee Employee?                    @relation("employee_competency_updated_byTousers_employee", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "employee_competency_updated_by_7b210b6c_fk_users_employee_id")
+  competencyId                                            String                       @map("competency_id") @db.Char(26)
+  createdBy                                               String?                      @map("created_by") @db.Char(26)
+  employeeId                                              String                       @map("employee_id") @db.Char(26)
+  tenantId                                                String                       @map("tenant_id") @db.Char(26)
+  updatedBy                                               String?                      @map("updated_by") @db.Char(26)
+  competency                                              Competency                   @relation(fields: [competencyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employeeCompetencyCreatedByToUsersEmployee              Employee?                    @relation("employee_competency_created_byTousers_employee", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employeeCompetencyEmployeeIdToUsersEmployee             Employee                     @relation("employee_competency_employee_idTousers_employee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenant                                                  Tenant                       @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usersEmployeeEmployeeCompetencyUpdatedByToUsersEmployee Employee?                    @relation("employee_competency_updated_byTousers_employee", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
   status                                                  EmployeeCompetencyStatusEnum @default(TO_LEARN)
 
-  @@unique([employeeId, competencyId], map: "employee_competency_employee_id_competency_id_27e3dc6e_uniq")
-  @@index([competencyId], map: "employee_competency_competency_id_3fb2fdf4_fk_competency_id")
-  @@index([createdBy], map: "employee_competency_created_by_81f1a028_fk_users_employee_id")
-  @@index([tenantId], map: "employee_competency_tenant_id_ff2323dc_fk_tenants_tenant_id")
-  @@index([updatedBy], map: "employee_competency_updated_by_7b210b6c_fk_users_employee_id")
+  @@unique([employeeId, competencyId])
+  @@index([competencyId])
+  @@index([createdBy])
+  @@index([tenantId])
+  @@index([updatedBy])
   @@map("employee_competency")
 }
 
@@ -313,57 +348,51 @@ enum EEmployeeLevelStatus {
   UNENROLLED
 }
 
-// [HR] QUẢN LÝ CẤP BẬC NHÂN VIÊN (LỊCH SỬ)
 model EmployeeLevel {
-  id         BigInt               @id @default(autoincrement())
+  id         String               @id @db.Char(26)
   status     EEmployeeLevelStatus @default(TO_LEARN)
   createdAt  DateTime             @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt  DateTime             @updatedAt @map("updated_at") @db.Timestamp(6)
-  employeeId String               @map("employee_id") @db.Char(32)
-  levelId    String               @map("level_id") @db.Char(32)
-  employee   Employee             @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "employee_level_employee_id_25e864ac_fk_users_employee_id")
-  level      Level                @relation(fields: [levelId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "employee_level_level_id_bb0ab88a_fk_users_level_id")
+  employeeId String               @map("employee_id") @db.Char(26)
+  levelId    String               @map("level_id") @db.Char(26)
+  employee   Employee             @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  level      Level                @relation(fields: [levelId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@unique([employeeId, levelId], map: "employee_level_employee_id_level_id_2b7e419f_uniq")
-  @@index([levelId], map: "employee_level_level_id_bb0ab88a_fk_users_level_id")
+  @@unique([employeeId, levelId])
+  @@index([levelId])
   @@map("employee_level")
 }
 
-// Trạng thái học tập của nhân viên đối với một Chương trình (Program)
 enum EmployeeProgramStatusEnum {
   TO_LEARN
   ON_GOING
   PASSED
-  FAILED     // Trượt
+  FAILED
 }
 
-// [LMS] TIẾN ĐỘ HỌC TẬP (TRACKING)
-// Lưu trạng thái: Nhân viên A đang học Program B (Đang học/Đã xong/Trượt)
 model EmployeeProgram {
-  id             BigInt                    @id @default(autoincrement())
+  id             String                    @id @db.Char(26)
   status         EmployeeProgramStatusEnum @default(TO_LEARN)
   deletedAt      DateTime?                 @map("deleted_at") @db.Timestamp(6)
-  employeeId     String                    @map("employee_id") @db.Char(32)
-  programId      String                    @map("program_id") @db.Char(32)
-  users_employee Employee                  @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "employee_program_employee_id_442753e2_fk_users_employee_id")
-  programs       Program                   @relation(fields: [programId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "employee_program_program_id_44065059_fk_programs_id")
+  employeeId     String                    @map("employee_id") @db.Char(26)
+  programId      String                    @map("program_id") @db.Char(26)
+  users_employee Employee                  @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  programs       Program                   @relation(fields: [programId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@unique([employeeId, programId], map: "employee_program_employee_id_program_id_2ebcc61d_uniq")
-  @@index([programId], map: "employee_program_program_id_44065059_fk_programs_id")
+  @@unique([employeeId, programId])
+  @@index([programId])
   @@map("employee_program")
 }
 
-// [REPORT] BẢNG ĐIỂM THEO CHỦ ĐỀ
 model EmployeeTopicScores {
-  employeeId     String   @map("employee_id")
-  topicId        String   @map("topic_id")
+  employeeId     String   @map("employee_id") @db.Char(26)
+  topicId        String   @map("topic_id") @db.Char(26)
   score          Float
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  tenantId       String   @map("tenant_id")
+  tenantId       String   @map("tenant_id") @db.Char(26)
   questionNumber Int      @map("question_number")
   accuracy       Float
-  
   employees      Employee @relation(fields: [employeeId], references: [id], onDelete: NoAction)
   topics         Topics   @relation(fields: [topicId], references: [id], onDelete: NoAction)
 
@@ -374,15 +403,14 @@ model EmployeeTopicScores {
   @@map("employee_topic_scores")
 }
 
-// [REPORT] BẢNG ĐIỂM THEO CHƯƠNG TRÌNH
 model EmployeeProgramScores {
-  id         String   @id
-  employeeId String   @map("employee_id")
+  id         String   @id @db.Char(26)
+  employeeId String   @map("employee_id") @db.Char(26)
   score      Float
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  tenantId   String   @map("tenant_id")
-  programId  String   @map("program_id")
+  tenantId   String   @map("tenant_id") @db.Char(26)
+  programId  String   @map("program_id") @db.Char(26)
 
   @@unique([employeeId, programId])
   @@index([employeeId])
@@ -392,80 +420,78 @@ model EmployeeProgramScores {
 
 // [HR] CẤP BẬC (Level) -------------------------------------------------------------------
 model Level {
-  id                 String            @id @db.Char(32)
+  id                 String            @id @db.Char(26)
   name               String            @db.VarChar(100)
-  codeName           String            @unique(map: "code_name") @map("code_name") @db.VarChar(255)
+  codeName           String            @unique @map("code_name") @db.VarChar(255)
   createdAt          DateTime          @map("created_at") @db.Date
   deletedAt          DateTime?         @map("deleted_at") @db.Date
-  tenantId           String            @map("tenant_id") @db.Char(32)
+  tenantId           String            @map("tenant_id") @db.Char(26)
   description        String            @db.VarChar(255)
   metadata           Json?
-
   levelCompetency    LevelCompetency[]
   programLevel       ProgramLevel[]
   employee           Employee[]
-  tenant             Tenant            @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "users_level_tenant_id_3d2394d5_fk_tenants_tenant_id")
+  tenant             Tenant            @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   levelIdToLevel     NextLevel[]       @relation("users_next_level_level_idTousers_level")
   nextLevelIdToLevel NextLevel[]       @relation("users_next_level_next_level_idTousers_level")
   employeeLevel      EmployeeLevel[]
 
-  @@index([tenantId], map: "users_level_tenant_id_3d2394d5_fk_tenants_tenant_id")
+  @@index([tenantId])
   @@map("users_level")
 }
 
-// Bảng trung gian định nghĩa: Từ Level A -> có thể lên Level B
 model NextLevel {
-  id                                        BigInt    @id @default(autoincrement())
+  id                                        String    @id @db.Char(26)
   createdAt                                 DateTime  @map("created_at") @db.Timestamp(6)
   updatedAt                                 DateTime  @map("updated_at") @db.Timestamp(6)
   deletedAt                                 DateTime? @map("deleted_at") @db.Timestamp(6)
-  createdBy                                 String?   @map("created_by") @db.Char(32)
-  levelId                                   String    @map("level_id") @db.Char(32)
-  nextLevelId                               String    @map("next_level_id") @db.Char(32)
-  updatedBy                                 String?   @map("updated_by") @db.Char(32)
-  employeeNextLevelCreatedByToEmployee      Employee? @relation("users_next_level_created_byTousers_employee", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "users_next_level_created_by_da35ec03_fk_users_employee_id")
-  usersLevelIdToLevel                       Level     @relation("users_next_level_level_idTousers_level", fields: [levelId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "users_next_level_level_id_62131376_fk_users_level_id")
-  usersNextLevelIdToLevel                   Level     @relation("users_next_level_next_level_idTousers_level", fields: [nextLevelId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "users_next_level_next_level_id_333364ab_fk_users_level_id")
-  employeeUsersNextLevelUpdatedByToEmployee Employee? @relation("users_next_level_updated_byTousers_employee", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "users_next_level_updated_by_fb225071_fk_users_employee_id")
+  createdBy                                 String?   @map("created_by") @db.Char(26)
+  levelId                                   String    @map("level_id") @db.Char(26)
+  nextLevelId                               String    @map("next_level_id") @db.Char(26)
+  updatedBy                                 String?   @map("updated_by") @db.Char(26)
+  employeeNextLevelCreatedByToEmployee      Employee? @relation("users_next_level_created_byTousers_employee", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usersLevelIdToLevel                       Level     @relation("users_next_level_level_idTousers_level", fields: [levelId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usersNextLevelIdToLevel                   Level     @relation("users_next_level_next_level_idTousers_level", fields: [nextLevelId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employeeUsersNextLevelUpdatedByToEmployee Employee? @relation("users_next_level_updated_byTousers_employee", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@unique([levelId, nextLevelId], map: "users_next_level_level_id_next_level_id_de286527_uniq")
-  @@index([createdBy], map: "users_next_level_created_by_da35ec03_fk_users_employee_id")
-  @@index([nextLevelId], map: "users_next_level_next_level_id_333364ab_fk_users_level_id")
-  @@index([updatedBy], map: "users_next_level_updated_by_fb225071_fk_users_employee_id")
+  @@unique([levelId, nextLevelId])
+  @@index([createdBy])
+  @@index([nextLevelId])
+  @@index([updatedBy])
   @@map("users_next_level")
 }
 
 model LevelCompetency {
-  id           Int        @id @default(autoincrement())
-  competencyId String     @map("competency_id") @db.Char(32)
-  levelId      String     @map("level_id") @db.Char(32)
-  competency   Competency @relation(fields: [competencyId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "level_competency_competency_id_01e494ef_fk_competency_id")
-  level        Level      @relation(fields: [levelId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "level_competency_level_id_6ebd2d6c_fk_users_level_id")
+  id           String     @id @db.Char(26)
+  competencyId String     @map("competency_id") @db.Char(26)
+  levelId      String     @map("level_id") @db.Char(26)
+  competency   Competency @relation(fields: [competencyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  level        Level      @relation(fields: [levelId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([competencyId], map: "level_competency_competency_id_01e494ef_fk_competency_id")
-  @@index([levelId], map: "level_competency_level_id_6ebd2d6c_fk_users_level_id")
+  @@index([competencyId])
+  @@index([levelId])
   @@map("level_competency")
 }
 
 // [CMS] BÀI VIẾT / TIN TỨC ==========
 model Article {
-  id                 String               @id @db.Char(32)
+  id                 String               @id @db.Char(26)
   name               String               @db.VarChar(256)
   imageUrl           String?              @map("image_url") @db.VarChar(1024)
   content            String               @db.Text
   status             String               @db.VarChar(36)
-  sendingTime        DateTime?            @map("sending_time") @db.Timestamp(6) // Hẹn giờ gửi
+  sendingTime        DateTime?            @map("sending_time") @db.Timestamp(6)
   createdAt          DateTime             @map("created_at") @db.Timestamp(6)
   employeeOnly       Boolean              @map("employee_only")
-  tenantId           String               @map("tenant_id") @db.Char(32)
+  tenantId           String               @map("tenant_id") @db.Char(26)
   title              String               @db.VarChar(200)
   description        String?              @db.VarChar(1024)
-  goToStep           String               @map("go_to_step") @db.VarChar(255) // Deep link trong app
-  groupId            String?              @map("group_id") @db.Char(32)
-  
+  goToStep           String               @map("go_to_step") @db.VarChar(255)
+  groupId            String?              @map("group_id") @db.Char(26)
   articlesGroup      ArticlesGroup?       @relation(fields: [groupId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   tenantsTenant      Tenant               @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  articleDepartments ArticleDepartments[] // Phân phối cho phòng ban nào
+  articleDepartments ArticleDepartments[]
+  ProgramMaterials   ProgramMaterials[] 
 
   @@index([groupId])
   @@index([status])
@@ -474,59 +500,59 @@ model Article {
 }
 
 model ArticleDepartments {
-  id           BigInt     @id @default(autoincrement())
-  articleId    String     @map("article_id") @db.Char(32)
-  departmentId String     @map("department_id") @db.Char(32)
-  article      Article    @relation(fields: [articleId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "articles_article_dep_article_id_752c80d7_fk_articles_")
-  department   Department @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "articles_article_dep_department_id_68f9e823_fk_departmen")
+  id           String     @id @db.Char(26)
+  articleId    String     @map("article_id") @db.Char(26)
+  departmentId String     @map("department_id") @db.Char(26)
+  article      Article    @relation(fields: [articleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@unique([articleId, departmentId], map: "articles_article_departm_article_id_department_id_46ebc7ae_uniq")
-  @@index([departmentId], map: "articles_article_dep_department_id_68f9e823_fk_departmen")
+  @@unique([articleId, departmentId])
+  @@index([departmentId])
   @@map("articles_article_departments")
 }
 
 model ArticlesGroup {
-  id            String      @id @db.Char(32)
+  id            String      @id @db.Char(26)
   name          String      @db.VarChar(256)
   description   String?     @db.VarChar(1024)
   createdAt     DateTime    @map("created_at") @db.Timestamp(6)
-  departmentId  String?     @map("department_id") @db.Char(32)
-  tenantId      String      @map("tenant_id") @db.Char(32)
+  departmentId  String?     @map("department_id") @db.Char(26)
+  tenantId      String      @map("tenant_id") @db.Char(26)
   updatedAt     DateTime    @map("updated_at") @db.Timestamp(6)
   status        String      @db.VarChar(36)
   publishPerDay Int?        @map("publish_per_day") @db.SmallInt
   startAt       DateTime?   @map("start_at") @db.Timestamp(6)
   articles      Article[]
-  department    Department? @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "articles_group_department_id_c0dbe8cf_fk_department_id")
-  tenant        Tenant      @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "articles_group_tenant_id_31c82d98_fk_tenants_tenant_id")
+  department    Department? @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenant        Tenant      @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([departmentId], map: "articles_group_department_id_c0dbe8cf_fk_department_id")
-  @@index([status], map: "articles_group_status_8db9ec2a")
-  @@index([tenantId], map: "articles_group_tenant_id_31c82d98_fk_tenants_tenant_id")
+  @@index([departmentId])
+  @@index([status])
+  @@index([tenantId])
   @@map("articles_group")
 }
 
 model ArticlesPersonal {
-  id            String    @id @db.Char(32)
+  id            String    @id @db.Char(26)
   content       String    @db.Text
   status        String    @db.VarChar(36)
   sendingTime   DateTime? @map("sending_time") @db.Timestamp(6)
   createdAt     DateTime  @map("created_at") @db.Timestamp(6)
   updatedAt     DateTime  @map("update_at") @db.Timestamp(6)
-  employeeId    String    @map("employee_id") @db.Char(32)
-  tenantId      String    @map("tenant_id") @db.Char(32)
-  employee      Employee  @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "articles_personal_employee_id_8f725855_fk_users_employee_id")
-  tenantsTenant Tenant    @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "articles_personal_tenant_id_cf663de4_fk_tenants_tenant_id")
+  employeeId    String    @map("employee_id") @db.Char(26)
+  tenantId      String    @map("tenant_id") @db.Char(26)
+  employee      Employee  @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenantsTenant Tenant    @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([employeeId], map: "articles_personal_employee_id_8f725855_fk_users_employee_id")
-  @@index([status], map: "articles_personal_status_9d822d8b")
-  @@index([tenantId], map: "articles_personal_tenant_id_cf663de4_fk_tenants_tenant_id")
+  @@index([employeeId])
+  @@index([status])
+  @@index([tenantId])
   @@map("articles_personal")
 }
 
 // [HR] KHUNG NĂNG LỰC (COMPETENCY)
 model Competency {
-  id                                              String               @id @db.Char(32)
+  id                                              String               @id @db.Char(26)
   name                                            String?              @db.VarChar(36)
   codeName                                        String?              @map("code_name") @db.VarChar(36)
   description                                     String?              @db.Text
@@ -534,37 +560,34 @@ model Competency {
   createdAt                                       DateTime             @map("created_at") @db.Timestamp(6)
   updatedAt                                       DateTime             @map("updated_at") @db.Timestamp(6)
   deletedAt                                       DateTime?            @map("deleted_at") @db.Timestamp(6)
-  createdBy                                       String?              @map("created_by") @db.Char(32)
-  tenantId                                        String?              @map("tenant_id") @db.Char(32)
-  updatedBy                                       String?              @map("updated_by") @db.Char(32)
+  createdBy                                       String?              @map("created_by") @db.Char(26)
+  tenantId                                        String?              @map("tenant_id") @db.Char(26)
+  updatedBy                                       String?              @map("updated_by") @db.Char(26)
   metadata                                        Json?
-  usersEmployeeCompetencyCreatedByToUsersEmployee Employee?            @relation("competency_created_byTousers_employee", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "competency_created_by_290efa95_fk_users_employee_id")
-  tenantsTenant                                   Tenant?              @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "competency_tenant_id_88c99c75_fk_tenants_tenant_id")
-  usersEmployeeCompetencyUpdatedByToUsersEmployee Employee?            @relation("competency_updated_byTousers_employee", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "competency_updated_by_e9bcc37d_fk_users_employee_id")
+  usersEmployeeCompetencyCreatedByToUsersEmployee Employee?            @relation("competency_created_byTousers_employee", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenantsTenant                                   Tenant?              @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usersEmployeeCompetencyUpdatedByToUsersEmployee Employee?            @relation("competency_updated_byTousers_employee", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
   employeeCompetency                              EmployeeCompetency[]
   levelCompetency                                 LevelCompetency[]
   programs                                        Program[]
 
-  @@unique([rank, codeName], map: "competency_rank_code_name_c3996ff5_uniq")
-  @@index([createdBy], map: "competency_created_by_290efa95_fk_users_employee_id")
-  @@index([tenantId], map: "competency_tenant_id_88c99c75_fk_tenants_tenant_id")
-  @@index([updatedBy], map: "competency_updated_by_e9bcc37d_fk_users_employee_id")
+  @@unique([rank, codeName])
+  @@index([createdBy])
+  @@index([tenantId])
+  @@index([updatedBy])
   @@map("competency")
 }
 
-
 // PROGRAM =======================================
-// Trạng thái vòng đời của Chương trình đào tạo
 enum EProgramStatus {
-  draft     // Nháp
-  pending   // Chờ duyệt
-  running   // Đang chạy
-  pause     // Tạm dừng
-  stop      // Dừng hẳn
-  completed // Đã hoàn thành
+  draft
+  pending
+  running
+  pause
+  stop
+  completed
 }
 
-// Loại chương trình đào tạo (Quyết định logic hiển thị và điều kiện)
 enum EProgramType {
   CAREER_PATH_ENTRANCE
   CAREER_PATH_DAILY
@@ -572,164 +595,181 @@ enum EProgramType {
 }
 
 model Program {
-  id                 String               @id @db.Char(32)
-  name               String               @db.VarChar(256)
-  description        String?              @db.VarChar(1024)
-  numberOfQuestion   Int                  @map("number_of_question")
-  status             EProgramStatus       
-  type               EProgramType
-  startTime          DateTime?            @map("start_time") @db.Timestamp(6)
-  endTime            DateTime?            @map("end_time") @db.Timestamp(6)
-  metadata           Json?
-  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamp(6)
-  deletedAt          DateTime?            @map("deleted_at") @db.Timestamp(6)
-  competencyId       String?              @map("competency_id") @db.Char(32)
-  createdBy          String?              @map("created_by") @db.Char(32)
-  tenantId           String               @map("tenant_id") @db.Char(32)
-  updatedBy          String?              @map("updated_by") @db.Char(32)
-  
-  programLevel       ProgramLevel[]
-  competency         Competency?          @relation(fields: [competencyId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "programs_competency_id_91dea89f_fk_competency_id")
-  createdByEmployee  Employee?            @relation("programs_created_byTousers_employee", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "programs_created_by_f2a01a1d_fk_users_employee_id")
-  tenant             Tenant               @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "programs_tenant_id_52d1e006_fk_tenants_tenant_id")
-  updatedByEmployee  Employee?            @relation("programs_updated_byTousers_employee", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "programs_updated_by_4793e632_fk_users_employee_id")
-  programDepartments ProgramDepartments[]
-  employeeProgram    EmployeeProgram[]
-  prerequisites      ProgramPrerequisite[] @relation("program_prerequisite_program_idToprograms")    
+  id                   String                @id @db.Char(26)
+  name                 String                @db.VarChar(256)
+  description          String?               @db.VarChar(1024)
+  numberOfQuestion     Int                   @map("number_of_question")
+  status               EProgramStatus
+  type                 EProgramType
+  startTime            DateTime?             @map("start_time") @db.Timestamp(6)
+  endTime              DateTime?             @map("end_time") @db.Timestamp(6)
+  metadata             Json?
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamp(6)
+  deletedAt            DateTime?             @map("deleted_at") @db.Timestamp(6)
+  competencyId         String?               @map("competency_id") @db.Char(26)
+  createdBy            String?               @map("created_by") @db.Char(26)
+  tenantId             String                @map("tenant_id") @db.Char(26)
+  updatedBy            String?               @map("updated_by") @db.Char(26)
+  programLevel         ProgramLevel[]
+  competency           Competency?           @relation(fields: [competencyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdByEmployee    Employee?             @relation("programs_created_byTousers_employee", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenant               Tenant                @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updatedByEmployee    Employee?             @relation("programs_updated_byTousers_employee", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  programDepartments   ProgramDepartments[]
+  employeeProgram      EmployeeProgram[]
+  prerequisites        ProgramPrerequisite[] @relation("program_prerequisite_program_idToprograms")
   prerequisitePrograms ProgramPrerequisite[] @relation("program_prerequisite_prerequisite_idToprograms")
+  materials            ProgramMaterials[] 
+  certificates         Certificate[] 
+  feedbacks            ProgramFeedback[] 
 
-  @@index([createdAt], map: "created_at_idx")
-  @@index([competencyId], map: "programs_competency_id_91dea89f_fk_competency_id")
-  @@index([createdBy], map: "programs_created_by_f2a01a1d_fk_users_employee_id")
-  @@index([updatedBy], map: "programs_updated_by_4793e632_fk_users_employee_id")
-  @@index([tenantId], map: "tenant_idx")
+  @@index([createdAt])
+  @@index([competencyId])
+  @@index([createdBy])
+  @@index([updatedBy])
+  @@index([tenantId])
   @@map("programs")
 }
 
-// [LMS] PHÂN QUYỀN PROGRAM CHO PHÒNG BAN
-model ProgramDepartments {
-  id           BigInt     @id @default(autoincrement())
-  programId    String     @map("program_id") @db.Char(32)
-  departmentId String     @map("department_id") @db.Char(32)
-  department   Department @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "program_department_department_id_fde61fcd_fk_department_id")
-  program      Program    @relation(fields: [programId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "program_department_program_id_412f812d_fk_programs_id")
+model ProgramMaterials {
+  id        String   @id @db.Char(26)
+  programId String   @map("program_id") @db.Char(26)
+  articleId String?  @map("article_id") @db.Char(26)
+  fileId    String?  @map("file_id") @db.Char(26)
+  memoId    String?  @map("memo_id") @db.Char(26)
+  sequence  Int      @default(0) 
+  isRequired Boolean @default(true) @map("is_required") 
 
-  @@unique([programId, departmentId], map: "program_department_program_id_department_id_c47dac66_uniq")
-  @@index([departmentId], map: "program_department_department_id_fde61fcd_fk_department_id")
+  program Program  @relation(fields: [programId], references: [id])
+  article Article? @relation(fields: [articleId], references: [id])
+  file    File?    @relation(fields: [fileId], references: [id])
+  memo    Memos?   @relation(fields: [memoId], references: [id])
+
+  @@index([programId])
+  @@map("program_materials")
+}
+
+model ProgramDepartments {
+  id           String     @id @db.Char(26)
+  programId    String     @map("program_id") @db.Char(26)
+  departmentId String     @map("department_id") @db.Char(26)
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  program      Program    @relation(fields: [programId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([programId, departmentId])
+  @@index([departmentId])
   @@map("program_department")
 }
 
-// [LMS] BẢNG ĐIỀU KIỆN TIÊN QUYẾT (PREREQUISITES)
 model ProgramPrerequisite {
-  id                  BigInt    @id @default(autoincrement())
-  programId           String    @map("program_id") @db.Char(32)
-  program             Program   @relation("program_prerequisite_program_idToprograms", fields: [programId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "program_prerequisite_program_id_a757be64_fk_programs_id")
-  
-  prerequisiteId      String    @map("prerequisite_id")  @db.Char(32)
-  prerequisiteProgram Program   @relation("program_prerequisite_prerequisite_idToprograms", fields: [prerequisiteId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "program_prerequisite_prerequisite_id_d0afa26c_fk_programs_id")
-
+  id                  String    @id @db.Char(26)
+  programId           String    @map("program_id") @db.Char(26)
+  program             Program   @relation("program_prerequisite_program_idToprograms", fields: [programId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  prerequisiteId      String    @map("prerequisite_id") @db.Char(26)
+  prerequisiteProgram Program   @relation("program_prerequisite_prerequisite_idToprograms", fields: [prerequisiteId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   sequence            Int
   createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
   deletedAt           DateTime? @map("deleted_at") @db.Timestamp(6)
 
-  @@unique([programId, prerequisiteId], map: "program_prerequisite_program_id_prerequisite_id_2176aa96_uniq")
-  @@index([prerequisiteId], map: "prerequisite_id_idx")
-  @@index([programId],       map: "program_id_idx")
-  @@index([programId, sequence], map: "program_seq_idx")
-  @@map("program_prerequisite") 
+  @@unique([programId, prerequisiteId])
+  @@index([prerequisiteId])
+  @@index([programId])
+  @@index([programId, sequence])
+  @@map("program_prerequisite")
 }
 
-// [LMS] PHÂN QUYỀN PROGRAM CHO CẤP BẬC
 model ProgramLevel {
-  id         BigInt  @id @default(autoincrement())
-  programId  String  @map("program_id") @db.Char(32)
-  levelId    String  @map("level_id") @db.Char(32)
-  usersLevel Level   @relation(fields: [levelId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "program_level_level_id_4d3a958a_fk_users_level_id")
-  programs   Program @relation(fields: [programId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "program_level_program_id_282da0f4_fk_programs_id")
+  id         String  @id @db.Char(26)
+  programId  String  @map("program_id") @db.Char(26)
+  levelId    String  @map("level_id") @db.Char(26)
+  usersLevel Level   @relation(fields: [levelId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  programs   Program @relation(fields: [programId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@unique([programId, levelId], map: "program_level_program_id_level_id_2446ffd0_uniq")
-  @@index([levelId], map: "program_level_level_id_4d3a958a_fk_users_level_id")
+  @@unique([programId, levelId])
+  @@index([levelId])
   @@map("program_level")
 }
 
-// Hình thức câu hỏi
-enum EQuestionType {
-  multipleChoice // Trắc nghiệm nhiều lựa chọn (A, B, C, D)
-  yesNo          // Đúng / Sai
-  optionChoice   // Chọn 1 đáp án đúng nhất
-  text           // Tự luận (nhập text)
-  tick          // Đánh dấu vị trí đúng trong ảnh
+model ProgramFeedback {
+  id        String   @id @db.Char(26)
+  programId String   @map("program_id") @db.Char(26)
+  userId    String   @map("user_id") @db.Char(26)
+  rating    Int      @db.SmallInt // 1-5 sao
+  comment   String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  program Program @relation(fields: [programId], references: [id])
+
+  @@index([programId])
+  @@map("program_feedbacks")
 }
 
-// --- BẢNG: NGÂN HÀNG CÂU HỎI GỐC ---
-model QuestionTemplates {
-  id        String        @id
-  value     String        @db.Text
-  metadata  Json          
-  fact      String?       @db.Text
-  type      EQuestionType @default(optionChoice)
-  tenantId  String        @map("tenant_id")
-  
-  deleted   Boolean       @default(false)
-  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime      @default(now()) @map("updated_at") @db.Timestamptz
-  deletedAt DateTime?     @map("deleted_at") @db.Timestamptz
+enum EQuestionType {
+  multipleChoice
+  yesNo
+  optionChoice
+  text
+  tick
+}
 
+model QuestionTemplates {
+  id                      String                    @id @db.Char(26)
+  value                   String                    @db.Text
+  metadata                Json
+  fact                    String?                   @db.Text
+  type                    EQuestionType             @default(optionChoice)
+  tenantId                String                    @map("tenant_id") @db.Char(26)
+  deleted                 Boolean                   @default(false)
+  createdAt               DateTime                  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt               DateTime                  @default(now()) @map("updated_at") @db.Timestamptz
+  deletedAt               DateTime?                 @map("deleted_at") @db.Timestamptz
   questionTemplateAnswers QuestionTemplateAnswers[]
-  questions               Questions[]              
+  questions               Questions[]
   questionTemplateTopics  QuestionTemplateTopic[]
 
   @@index([tenantId])
   @@map("question_templates")
 }
 
-// [TEMPLATE] ĐÁP ÁN MẪU
 model QuestionTemplateAnswers {
-  id                 String  @id
-  value              String  @db.Text
-  isCorrect          Boolean @map("is_correct")
-  questionTemplateId String  @map("question_template_id")
-  tenantId           String  @map("tenant_id")
-
-  deleted   Boolean   @default(false)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
-
-  questionTemplate QuestionTemplates @relation(fields: [questionTemplateId], references: [id], onDelete: NoAction)
+  id                 String            @id @db.Char(26)
+  value              String            @db.Text
+  isCorrect          Boolean           @map("is_correct")
+  questionTemplateId String            @map("question_template_id") @db.Char(26)
+  tenantId           String            @map("tenant_id") @db.Char(26)
+  deleted            Boolean           @default(false)
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime          @default(now()) @map("updated_at") @db.Timestamptz
+  deletedAt          DateTime?         @map("deleted_at") @db.Timestamptz
+  questionTemplate   QuestionTemplates @relation(fields: [questionTemplateId], references: [id], onDelete: NoAction)
 
   @@index([questionTemplateId])
   @@index([tenantId])
   @@map("question_template_answers")
 }
 
-
-// [INSTANCE] CÂU HỎI TRONG BÀI THI
 model Questions {
-  id             String        @id
-  value          String        @db.Text
-  metadata       Json
-  isUserCorrect  Boolean       @map("is_user_correct")
-  positionInQuiz Int           @map("position_in_quiz")
-  type           EQuestionType @default(optionChoice)
-  sentAt         DateTime?     @map("sent_at") @db.Timestamptz
-  responseTime   Float?        @map("response_time")
-
-  tenantId           String  @map("tenant_id")
-  questionTemplateId String  @map("question_template_id")
-  quizId             String  @map("quiz_id")              
-  topicId            String? @map("topic_id")           
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
-
-  questionTemplate QuestionTemplates @relation(fields: [questionTemplateId], references: [id], onDelete: NoAction)
-  questionAnswers  QuestionAnswers[] 
-  quiz             Quizzes           @relation(fields: [quizId], references: [id])
-  topic            Topics?           @relation(fields: [topicId], references: [id])
-  answers          Answers[]         
+  id                 String            @id @db.Char(26)
+  value              String            @db.Text
+  metadata           Json
+  isUserCorrect      Boolean           @map("is_user_correct")
+  positionInQuiz     Int               @map("position_in_quiz")
+  type               EQuestionType     @default(optionChoice)
+  sentAt             DateTime?         @map("sent_at") @db.Timestamptz
+  responseTime       Float?            @map("response_time")
+  tenantId           String            @map("tenant_id") @db.Char(26)
+  questionTemplateId String            @map("question_template_id") @db.Char(26)
+  quizId             String            @map("quiz_id") @db.Char(26)
+  topicId            String?           @map("topic_id") @db.Char(26)
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime          @default(now()) @map("updated_at") @db.Timestamptz
+  questionTemplate   QuestionTemplates @relation(fields: [questionTemplateId], references: [id], onDelete: NoAction)
+  questionAnswers    QuestionAnswers[]
+  quiz               Quizzes           @relation(fields: [quizId], references: [id])
+  topic              Topics?           @relation(fields: [topicId], references: [id])
+  answers            Answers[]
 
   @@index([quizId])
   @@index([createdAt])
@@ -737,39 +777,33 @@ model Questions {
   @@map("questions")
 }
 
-// Phân loại bài thi để xử lý logic chấm điểm và hiển thị khác nhau
 enum EQuizType {
-  CAREER_PATH_ENTRANCE // Bài thi đầu vào của lộ trình thăng tiến
-  CAREER_PATH_DAILY    // Bài luyện tập hàng ngày
-  CAREER_PATH_FINAL    // Thi kết thúc lộ trình (quyết định thăng chức)
-  SEASONAL_DAILY       // Quiz hàng ngày theo mùa/sự kiện
-  SEASONAL_EXTRA       // Bài tập bổ trợ
-  MEMO_EXTRA           // Quiz ôn tập từ các thẻ nhớ (Memos)
+  CAREER_PATH_ENTRANCE
+  CAREER_PATH_DAILY
+  CAREER_PATH_FINAL
+  SEASONAL_DAILY
+  SEASONAL_EXTRA
+  MEMO_EXTRA
 }
 
-// [INSTANCE] PHIÊN LÀM BÀI (SESSION)
-// Đại diện cho một lần user vào thi ("Tờ giấy thi").
 model Quizzes {
-  id                      String    @id
-  positionQuestionCurrent Int       @default(0) @map("position_question_current") 
-  accuracy                Float     @default(0) @map("accuracy") 
-  numQuestion             Int       @map("num_question")
+  id                      String      @id @db.Char(26)
+  positionQuestionCurrent Int         @default(0) @map("position_question_current")
+  accuracy                Float       @default(0) @map("accuracy")
+  numQuestion             Int         @map("num_question")
   metadata                Json
-  type                    EQuizType @default(SEASONAL_EXTRA)
-
-  deleted   Boolean   @default(false)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
-  endedAt   DateTime? @map("ended_at") @db.Timestamptz
-  expiredAt DateTime? @map("expired_at") @db.Timestamptz 
-
-  employeeId   String @map("employee_id")
-  tenantId     String @map("tenant_id")
-  departmentId String @map("department_id")
-  sourceId     String @map("source_id")   
-
-  questions Questions[]
+  type                    EQuizType   @default(SEASONAL_EXTRA)
+  deleted                 Boolean     @default(false)
+  createdAt               DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt               DateTime    @default(now()) @map("updated_at") @db.Timestamptz
+  deletedAt               DateTime?   @map("deleted_at") @db.Timestamptz
+  endedAt                 DateTime?   @map("ended_at") @db.Timestamptz
+  expiredAt               DateTime?   @map("expired_at") @db.Timestamptz
+  employeeId              String      @map("employee_id") @db.Char(26)
+  tenantId                String      @map("tenant_id") @db.Char(26)
+  departmentId            String      @map("department_id") @db.Char(26)
+  sourceId                String      @map("source_id") @db.Char(26)
+  questions               Questions[]
 
   @@index([employeeId])
   @@index([sourceId])
@@ -779,21 +813,16 @@ model Quizzes {
   @@map("quizzes")
 }
 
-// [INSTANCE] ĐÁP ÁN TRONG BÀI THI
-// Bản sao của QuestionTemplateAnswers.
 model QuestionAnswers {
-  id        String  @id
-  value     String  @db.Text
-  isCorrect Boolean @map("is_correct")
-  position  Int
-
-  questionId String @map("question_id")
-  tenantId   String @map("tenant_id")
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
-
-  question Questions @relation(fields: [questionId], references: [id])
+  id         String    @id @db.Char(26)
+  value      String    @db.Text
+  isCorrect  Boolean   @map("is_correct")
+  position   Int
+  questionId String    @map("question_id") @db.Char(26)
+  tenantId   String    @map("tenant_id") @db.Char(26)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  question   Questions @relation(fields: [questionId], references: [id])
 
   @@index([createdAt])
   @@index([questionId])
@@ -801,40 +830,30 @@ model QuestionAnswers {
   @@map("question_answers")
 }
 
-// [INSTANCE] CÂU TRẢ LỜI NGƯỜI DÙNG CHỌN
 model Answers {
-  id    String @id
-  value String @db.Text // Giá trị user chọn/nhập
-
-  questionId String @map("question_id")
-  tenantId   String @map("tenant_id")
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
-
-  question Questions @relation(fields: [questionId], references: [id])
+  id         String    @id @db.Char(26)
+  value      String    @db.Text
+  questionId String    @map("question_id") @db.Char(26)
+  tenantId   String    @map("tenant_id") @db.Char(26)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  question   Questions @relation(fields: [questionId], references: [id])
 
   @@index([questionId])
   @@map("answers")
 }
 
-// [CONFIG] CHỦ ĐỀ KIẾN THỨC
 model Topics {
-  id                String @id
-  code              String @db.Text
-  name              String @db.Text
-  threshold         Int    @default(0) @db.SmallInt // Điểm sàn (Pass score), ngưỡng đạt
-  
-  // Cấu hình sinh đề ngẫu nhiên
-  minNumberQuestion Int    @default(0) @map("min_number_question") @db.SmallInt
-  maxNumberQuestion Int    @default(0) @map("max_number_question") @db.SmallInt
-  
-  tenantId          String @map("tenant_id")
-
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
-
+  id                     String                  @id @db.Char(26)
+  code                   String                  @db.Text
+  name                   String                  @db.Text
+  threshold              Int                     @default(0) @db.SmallInt
+  minNumberQuestion      Int                     @default(0) @map("min_number_question") @db.SmallInt
+  maxNumberQuestion      Int                     @default(0) @map("max_number_question") @db.SmallInt
+  tenantId               String                  @map("tenant_id") @db.Char(26)
+  createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime                @default(now()) @map("updated_at") @db.Timestamptz
+  deletedAt              DateTime?               @map("deleted_at") @db.Timestamptz
   questionTemplateTopics QuestionTemplateTopic[]
   employeeTopicScores    EmployeeTopicScores[]
   questions              Questions[]
@@ -844,15 +863,13 @@ model Topics {
   @@map("topics")
 }
 
-// Bảng trung gian N-N giữa Template và Topic
 model QuestionTemplateTopic {
-  questionTemplateId String    @map("question_template_id")
-  topicId            String    @map("topic_id")
-  deleted            Boolean   @default(false)
-  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz
-
-  questionTemplate QuestionTemplates @relation(fields: [questionTemplateId], references: [id])
-  topic            Topics            @relation(fields: [topicId], references: [id])
+  questionTemplateId String            @map("question_template_id") @db.Char(26)
+  topicId            String            @map("topic_id") @db.Char(26)
+  deleted            Boolean           @default(false)
+  deletedAt          DateTime?         @map("deleted_at") @db.Timestamptz
+  questionTemplate   QuestionTemplates @relation(fields: [questionTemplateId], references: [id])
+  topic              Topics            @relation(fields: [topicId], references: [id])
 
   @@id([questionTemplateId, topicId])
   @@index([questionTemplateId])
@@ -860,56 +877,216 @@ model QuestionTemplateTopic {
   @@map("question_template_topic")
 }
 
-// Trạng thái xử lý file upload
 enum FileStatus {
   INPROGRESS
   SUCCESS
   FAIL
 }
 
-// Document ======================================
 model File {
-  id           String     @id
-  tenantId     String     @map("tenant_id")
-  fileName     String     @map("file_name")
-  filePath     String     @map("file_path")
-  type         String
-  downloadable Boolean    @default(false)
-  status       FileStatus @default(INPROGRESS)
-  reason       String
-  createdBy    String     @map("created_by")
-  updatedBy    String     @map("updated_by")
-  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime   @default(now()) @map("updated_at") @db.Timestamptz
+  id               String             @id @db.Char(26)
+  tenantId         String             @map("tenant_id") @db.Char(26)
+  fileName         String             @map("file_name")
+  filePath         String             @map("file_path")
+  type             String
+  downloadable     Boolean            @default(false)
+  status           FileStatus         @default(INPROGRESS)
+  reason           String? 
+  
+  createdBy        String             @map("created_by") @db.Char(26) 
+  updatedBy        String             @map("updated_by") @db.Char(26) 
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime           @default(now()) @map("updated_at") @db.Timestamptz
+
+  tenant           Tenant             @relation(fields: [tenantId], references: [id]) 
+  createdEmployee  Employee           @relation("file_created_by", fields: [createdBy], references: [id]) 
+  updatedEmployee  Employee           @relation("file_updated_by", fields: [updatedBy], references: [id]) 
+  programMaterials ProgramMaterials[] 
+  chatMessages     ChatMessage[]      
 
   @@index([tenantId])
   @@index([fileName])
   @@map("file")
 }
 
-// Loại nội dung học tập
 enum MemoContentType {
   TEXT
   IMAGE
   VIDEO
 }
 
-// [CONTENT] MẢNH KIẾN THỨC (DÙNG CHO AI / MICRO-LEARNING)
 model Memos {
-  id          String          @id
-  tenantId    String          @map("tenant_id")
-  description String?
-  chunkId     String          @map("chunk_id")
-  metadata    Json
-  contentType MemoContentType @default(TEXT) @map("content_type")
-
-  createdBy   String?         @map("created_by")
-  updatedBy   String?         @map("updated_by")
-  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt   DateTime        @default(now()) @map("updated_at") @db.Timestamptz
-  deletedAt   DateTime?       @map("deleted_at") @db.Timestamptz
+  id               String             @id @db.Char(26)
+  tenantId         String             @map("tenant_id") @db.Char(26)
+  description      String?
+  chunkId          String             @map("chunk_id")
+  metadata         Json
+  contentType      MemoContentType    @default(TEXT) @map("content_type")
+  createdBy        String?            @map("created_by")
+  updatedBy        String?            @map("updated_by")
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime           @default(now()) @map("updated_at") @db.Timestamptz
+  deletedAt        DateTime?          @map("deleted_at") @db.Timestamptz
+  tenant           Tenant             @relation(fields: [tenantId], references: [id]) 
+  programMaterials ProgramMaterials[] 
 
   @@index([tenantId])
   @@index([chunkId])
   @@map("memos")
+}
+
+// [NEW] AI MENTOR: LỊCH SỬ TRÒ CHUYỆN ==========================================
+
+enum ChatSessionType {
+  GENERAL_MENTOR   
+  COURSE_SUPPORT   
+  HR_POLICY        
+}
+
+model ChatSession {
+  id        String          @id @db.Char(26)
+  title     String?         @db.VarChar(255) 
+  type      ChatSessionType @default(GENERAL_MENTOR) 
+  userId    String          @map("user_id") @db.Char(26)
+  tenantId  String          @map("tenant_id") @db.Char(26)
+  contextData Json?       @map("context_data")
+
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+  deletedAt DateTime?     @map("deleted_at")
+  user      User          @relation(fields: [userId], references: [id])
+  tenant    Tenant        @relation(fields: [tenantId], references: [id])
+  messages  ChatMessage[]
+
+  @@index([userId])
+  @@index([tenantId])
+  @@map("chat_sessions")
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+model ChatMessage {
+  id             String      @id @db.Char(26)
+  sessionId      String      @map("session_id") @db.Char(26)
+  role           ChatRole
+  content        String      @db.Text
+  sources        Json?
+  
+  promptTokens   Int?        @map("prompt_tokens") 
+  completionTokens Int?      @map("completion_tokens") 
+  processingTime Float?      @map("processing_time") 
+
+  isHelpful      Boolean?    @map("is_helpful") 
+  feedback       String?     @db.Text 
+
+  fileId         String?     @map("file_id") @db.Char(26)
+
+  createdAt      DateTime    @default(now()) @map("created_at")
+  session        ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  file           File?       @relation(fields: [fileId], references: [id]) 
+
+  @@index([sessionId])
+  @@map("chat_messages")
+}
+
+// [NEW] CHỨNG CHỈ (CERTIFICATES) =============================================
+model Certificate {
+  id          String   @id @db.Char(26)
+  code        String   @unique 
+  name        String
+  imageUrl    String?  @map("image_url") 
+  employeeId  String   @map("employee_id") @db.Char(26)
+  programId   String?  @map("program_id") @db.Char(26) 
+  issuedAt    DateTime @default(now()) @map("issued_at")
+  expiredAt   DateTime? @map("expired_at") 
+  
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  program     Program? @relation(fields: [programId], references: [id])
+
+  @@index([employeeId])
+  @@map("certificates")
+}
+
+// [NEW] THÔNG BÁO (NOTIFICATIONS) ============================================
+enum NotificationType {
+  SYSTEM
+  LEARNING_REMINDER
+  NEW_ARTICLE
+  QUIZ_RESULT
+}
+
+model Notification {
+  id          String           @id @db.Char(26)
+  employeeId  String           @map("employee_id") @db.Char(26)
+  title       String
+  body        String           @db.Text
+  type        NotificationType
+  isRead      Boolean          @default(false) @map("is_read")
+  data        Json?            
+  createdAt   DateTime         @default(now()) @map("created_at")
+  
+  employee    Employee         @relation(fields: [employeeId], references: [id])
+
+  @@index([employeeId])
+  @@map("notifications")
+}
+
+// GAMIFICATION (GAME HÓA) ==============================================
+model Badge {
+  id          String   @id @db.Char(26)
+  tenantId    String   @map("tenant_id") @db.Char(26)
+  name        String   @db.VarChar(100)
+  description String?  @db.Text
+  iconUrl     String?  @map("icon_url")
+  condition   Json?    // Điều kiện nhận (VD: {type: "finish_course", count: 5})
+  xpReward    Int      @default(0) @map("xp_reward") // Điểm thưởng khi đạt
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  employees   EmployeeBadge[]
+
+  @@index([tenantId])
+  @@map("gamification_badges")
+}
+
+// Bảng trung gian: Nhân viên - Huy hiệu
+model EmployeeBadge {
+  id          String   @id @db.Char(26)
+  employeeId  String   @map("employee_id") @db.Char(26)
+  badgeId     String   @map("badge_id") @db.Char(26)
+  awardedAt   DateTime @default(now()) @map("awarded_at")
+
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  badge       Badge    @relation(fields: [badgeId], references: [id])
+
+  @@unique([employeeId, badgeId])
+  @@map("gamification_employee_badges")
+}
+
+// Lịch sử điểm (Audit log)
+enum XpSourceType {
+  QUIZ_COMPLETION
+  PROGRAM_COMPLETION
+  DAILY_LOGIN
+  BADGE_AWARDED
+  MANUAL_ADJUSTMENT
+}
+
+model GamificationLog {
+  id          String       @id @db.Char(26)
+  employeeId  String       @map("employee_id") @db.Char(26)
+  amount      Int          // Số điểm cộng/trừ
+  reason      XpSourceType 
+  sourceId    String?      @map("source_id") @db.Char(26)
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  employee    Employee     @relation(fields: [employeeId], references: [id])
+
+  @@index([employeeId])
+  @@index([createdAt])
+  @@map("gamification_logs")
 }
